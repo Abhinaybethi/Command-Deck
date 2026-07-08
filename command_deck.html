@@ -1,0 +1,1798 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Command Deck</title>
+    <link rel="manifest" href="manifest.json">
+    <style>
+        :root {
+            --bg: #0f172a;
+            --fg: #e2e8f0;
+            --muted: #64748b;
+            --accent: #3b82f6;
+            --accent-2: #10b981;
+            --danger: #ef4444;
+            --card: #1e293b;
+            --input-bg: #334155;
+            --border: #475569;
+            --radius: 12px;
+            --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --transition: all 0.2s ease;
+            --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: var(--font-sans);
+            background: var(--bg);
+            color: var(--fg);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 1rem;
+        }
+
+        header {
+            text-align: center;
+            padding: 2rem 0;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 2rem;
+        }
+
+        h1 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(to right, var(--accent), var(--accent-2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            overflow-x: auto;
+            padding-bottom: 0.5rem;
+        }
+
+        .tab-btn {
+            flex: 0 0 auto;
+            background: var(--card);
+            border: none;
+            color: var(--muted);
+            padding: 0.75rem 1.5rem;
+            border-radius: var(--radius);
+            cursor: pointer;
+            font-weight: 500;
+            transition: var(--transition);
+            border: 1px solid transparent;
+        }
+
+        .tab-btn.active {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: var(--shadow);
+        }
+
+        .section-title {
+            font-size: 1.25rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        input, select, textarea {
+            background: var(--input-bg);
+            border: 1px solid var(--border);
+            color: var(--fg);
+            padding: 0.75rem;
+            border-radius: var(--radius);
+            font-size: 0.95rem;
+            width: 100%;
+            max-width: 200px;
+            transition: var(--transition);
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+        }
+
+        button {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: var(--radius);
+            cursor: pointer;
+            font-weight: 500;
+            transition: var(--transition);
+            white-space: nowrap;
+        }
+
+        button:hover {
+            background: #2563eb;
+            transform: translateY(-2px);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button.secondary {
+            background: var(--input-bg);
+            color: var(--fg);
+        }
+
+        button.secondary:hover {
+            background: #475569;
+        }
+
+        .btn-icon {
+            width: 2.5rem;
+            height: 2.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.30rem;
+        }
+
+        .list {
+            margin-top: 1rem;
+        }
+
+        .item {
+            display: flex;
+            align-items: center;
+            padding: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .item:last-child {
+            border-bottom: none;
+        }
+
+        .item-content {
+            flex: 1;
+        }
+
+        .item-title {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .item-meta {
+            font-size: 0.85rem;
+            color: var(--muted);
+        }
+
+        .item-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-small {
+            padding: 0.5rem 0.75rem;
+            font-size: 0.85rem;
+        }
+
+        .voice-notes {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .card {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+        }
+
+        .command-log {
+            max-height: 300px;
+            overflow-y: auto;
+            margin-top: 1rem;
+        }
+
+        .log-entry {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+            padding: 0.75rem;
+            background: var(--input-bg);
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .log-command {
+            font-weight: 500;
+            color: var(--fg);
+        }
+
+        .log-action {
+            font-size: 0.85rem;
+            color: var(--muted);
+        }
+
+        .log-unrecognized .log-action {
+            color: var(--danger);
+        }
+
+        .floating-btn {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            width: 56px;
+            height: 56px;
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: var(--shadow);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+
+        .floating-btn:hover {
+            background: #2563eb;
+            transform: scale(1.1);
+        }
+
+        .help-btn {
+            position: fixed;
+            bottom: 2rem;
+            right: 80px;
+            width: 48px;
+            height: 48px;
+            background: var(--card);
+            color: var(--fg);
+            border: none;
+            border-radius: 50%;
+            font-size: 1.25rem;
+            cursor: pointer;
+            box-shadow: var(--shadow);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+
+        .help-btn:hover {
+            background: var(--input-bg);
+            transform: scale(1.05);
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 999;
+        }
+
+        .overlay.active {
+            display: flex;
+        }
+
+        .listening-indicator {
+            text-align: center;
+            background: var(--card);
+            padding: 2rem;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+        }
+
+        .listening-indicator.pulsing {
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .help-panel {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 90%;
+            max-width: 400px;
+            background: var(--card);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            z-index: 1001;
+            display: none;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .help-panel.active {
+            display: block;
+        }
+
+        .help-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .help-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .help-close {
+            background: none;
+            border: none;
+            color: var(--muted);
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 0.5rem;
+        }
+
+        .help-close:hover {
+            color: var(--fg);
+        }
+
+        .help-content {
+            padding: 1.5rem;
+        }
+
+        .help-example {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem;
+            background: var(--input-bg);
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+        }
+
+        .help-example-icon {
+            width: 2rem;
+            height: 2rem;
+            background: var(--accent);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+        }
+
+        .help-example-text {
+            flex: 1;
+            font-size: 0.9rem;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--accent);
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            z-index: 1002;
+            display: none;
+            animation: slideUp 0.3s ease;
+        }
+
+        .toast.show {
+            display: block;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateX(-50%) translateY(20px); opacity: 0; }
+            to { transform: translateX(-50%) translateY(0); opacity: 1; }
+        }
+
+        .pwa-install-banner {
+            position: fixed;
+            top: 1rem;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--card);
+            color: var(--fg);
+            padding: 0.75rem 1.5rem;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            z-index: 1003;
+            display: none;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .pwa-install-banner.show {
+            display: flex;
+        }
+
+        .pwa-install-banner button {
+            background: var(--accent-2);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: var(--radius);
+            cursor: pointer;
+        }
+
+        .pwa-install-banner button:hover {
+            background: #059669;
+        }
+
+        .calendar-icon {
+            width: 20px;
+            height: 20px;
+            background: var(--accent-2);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            cursor: pointer;
+            margin-left: 0.5rem;
+        }
+
+        .calendar-icon:hover {
+            background: #059669;
+        }
+
+        @media (max-width: 480px) {
+            .tabs {
+                flex-wrap: wrap;
+            }
+
+            .tab-btn {
+                flex: 1 0 48%;
+            }
+
+            .input-group {
+                flex-direction: column;
+            }
+
+            input, select, textarea {
+                max-width: 100%;
+            }
+
+            .floating-btn {
+                bottom: 1rem;
+                right: 1rem;
+                width: 48px;
+                height: 48px;
+            }
+
+            .help-btn {
+                bottom: 1rem;
+                right: 60px;
+                width: 40px;
+                height: 40px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Command Deck</h1>
+        <p>Voice-controlled productivity assistant</p>
+    </header>
+
+    <div class="tabs">
+        <button class="tab-btn active" data-tab="voice-notes">Voice Notes</button>
+        <button class="tab-btn" data-tab="dictation">Dictation</button>
+        <button class="tab-btn" data-tab="reminders">Reminders</button>
+        <button class="tab-btn" data-tab="notes">Notes</button>
+        <button class="tab-btn" data-tab="expenses">Expenses</button>
+        <button class="tab-btn" data-tab="schedule">Schedule</button>
+        <button class="tab-btn" data-tab="dashboard">Dashboard</button>
+    </div>
+
+    <!-- Voice Notes Tab -->
+    <div id="voice-notes" class="tab-content active">
+        <div class="voice-notes">
+            <div class="section">
+                <div class="section-title">
+                    <span>📜</span>
+                    <span>Voice Command History</span>
+                </div>
+                <div id="command-log" class="command-log"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dictation Tab -->
+    <div id="dictation" class="tab-content">
+        <div class="section">
+            <div class="section-title">
+                <span>🎤</span>
+                <span>Voice to Text</span>
+            </div>
+            <div id="dictation-output" style="min-height: 100px; padding: 1rem; background: var(--input-bg); border-radius: 8px; margin-bottom: 1rem;"></div>
+            <div class="input-group">
+                <button id="dictation-start" class="btn-icon">🎤</button>
+                <button id="dictation-stop" class="btn-icon secondary" disabled>⏹️</button>
+                <button id="dictation-clear" class="btn-icon secondary">🗑️</button>
+                <button id="dictation-save" class="btn-icon secondary">💾</button>
+            </div>
+            <div id="dictation-status" class="muted" style="font-size: 0.9rem;"></div>
+            <textarea id="dictation-textarea" rows="4" placeholder="Your transcribed text will appear here..."></div>
+        </div>
+    </div>
+
+    <!-- Reminders Tab -->
+    <div id="reminders" class="tab-content">
+        <div class="section">
+            <div class="section-title">
+                <span>⏰</span>
+                <span>Reminders</span>
+            </div>
+            <div class="input-group">
+                <input type="text" id="reminder-title" placeholder="Reminder title">
+                <input type="time" id="reminder-time">
+                <select id="reminder-repeat">
+                    <option value="none">Does not repeat</option>
+                    <option value="daily">Daily</option>
+                    <option value="weekly">Weekly</option>
+                    <option value="monthly">Monthly</option>
+                </select>
+                <button id="add-reminder">Add Reminder</button>
+            </div>
+            <div id="reminders-list" class="list"></div>
+        </div>
+    </div>
+
+    <!-- Notes Tab -->
+    <div id="notes" class="tab-content">
+        <div class="section">
+            <div class="section-title">
+                <span>📝</span>
+                <span>Notes</span>
+            </div>
+            <div class="input-group">
+                <textarea id="note-content" rows="3" placeholder="What would you like to note down?"></textarea>
+                <button id="add-note">Add Note</button>
+            </div>
+            <div id="notes-list" class="list"></div>
+        </div>
+    </div>
+
+    <!-- Expenses Tab -->
+    <div id="expenses" class="tab-content">
+        <div class="section">
+            <div class="section-title">
+                <span>💰</span>
+                <span>Expenses</span>
+            </div>
+            <div class="input-group">
+                <input type="number" id="expense-amount" placeholder="Amount" min="0" step="0.01">
+                <input type="text" id="expense-category" placeholder="Category">
+                <button id="add-expense">Add Expense</button>
+            </div>
+            <div id="expenses-list" class="list"></div>
+        </div>
+    </div>
+
+    <!-- Schedule Tab -->
+    <div id="schedule" class="tab-content">
+        <div class="section">
+            <div class="section-title">
+                <span>📅</span>
+                <span>Schedule</span>
+            </div>
+            <div class="input-group">
+                <input type="text" id="schedule-title" placeholder="Event title">
+                <input type="datetime-local" id="schedule-time">
+                <button id="add-schedule">Add Event</button>
+            </div>
+            <div id="schedule-list" class="list"></div>
+        </div>
+    </div>
+
+    <!-- Dashboard Tab -->
+    <div id="dashboard" class="tab-content">
+        <div class="section">
+            <h2>Overview</h2>
+            <div class="input-group" style="justify-content: center;">
+                <button id="quick-reminder" style="width: 150px;">Quick Reminder</button>
+                <button id="quick-note" style="width: 150px;">Quick Note</button>
+                <button id="quick-expense" style="width: 150px;">Quick Expense</button>
+            </div>
+            <div style="margin-top: 2rem;">
+                <h3>Today</h3>
+                <div id="today-summary" class="muted" style="font-size: 1.1rem; min-height: 60px;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Voice Command Button -->
+    <button class="floating-btn" id="voice-command-btn">⚡</button>
+    <button class="help-btn" id="voice-help-btn">❓</button>
+
+    <!-- Listening Overlay -->
+    <div class="overlay" id="listening-overlay">
+        <div class="listening-indicator" id="listening-indicator">
+            <div>🎤</div>
+            <div id="listening-status">Listening...</div>
+        </div>
+    </div>
+
+    <!-- Help Panel -->
+    <div class="help-panel" id="help-panel">
+        <div class="help-header">
+            <div class="help-title">Voice Commands Help</div>
+            <button class="help-close">&times;</button>
+        </div>
+        <div class="help-content">
+            <div class="help-example">
+                <div class="help-example-icon">⏰</div>
+                <div class="help-example-text">
+                    <strong>Reminders:</strong><br>
+                    "Remind me to call mom at 5 pm"<br>
+                    "Set a reminder to submit report tomorrow at 9 am"
+                </div>
+            </div>
+            <div class="help-example">
+                <div class="help-example-icon">💰</div>
+                <div class="help-example-text">
+                    <strong>Expenses:</strong><br>
+                    "Spent 250 on food"<br>
+                    "Add expense of 500 for transport"
+                </div>
+            </div>
+            <div class="help-example">
+                <div class="help-example-icon">📝</div>
+                <div class="help-example-text">
+                    <strong>Notes:</strong><br>
+                    "Add a note buy groceries after work"
+                </div>
+            </div>
+            <div class="help-example">
+                <div class="help-example-icon">📅</div>
+                <div class="help-example-text">
+                    <strong>Schedule:</strong><br>
+                    "Schedule a meeting with the team at 3 pm"
+                </div>
+            </div>
+            <div class="help-example">
+                <div class="help-example-icon">🚪</div>
+                <div class="help-example-text">
+                    <strong>Navigation:</strong><br>
+                    "Go to expenses" / "Open notes" / "Show dashboard"
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+    <!-- PWA Install Banner -->
+    <div class="pwa-install-banner" id="pwa-install-banner">
+        <div>Install Command Deck for the best experience?</div>
+        <button id="pwa-install-btn">Install</button>
+    </div>
+
+    <script>
+        // State management
+        const state = {
+            reminders: JSON.parse(localStorage.getItem('reminders') || '[]'),
+            notes: JSON.parse(localStorage.getItem('notes') || '[]'),
+            expenses: JSON.parse(localStorage.getItem('expenses') || '[]'),
+            schedule: JSON.parse(localStorage.getItem('schedule') || '[]'),
+            voiceHistory: JSON.parse(localStorage.getItem('voiceHistory') || '[]'),
+            commandLog: JSON.parse(localStorage.getItem('commandLog') || '[]')
+        };
+
+        // DOM Elements
+        const tabs = {
+            voiceNotes: document.getElementById('voice-notes'),
+            dictation: document.getElementById('dictation'),
+            reminders: document.getElementById('reminders'),
+            notes: document.getElementById('notes'),
+            expenses: document.getElementById('expenses'),
+            schedule: document.getElementById('schedule'),
+            dashboard: document.getElementById('dashboard')
+        };
+
+        const tabButtons = document.querySelectorAll('.tab-btn');
+        const commandLogEl = document.getElementById('command-log');
+        const dictationOutput = document.getElementById('dictation-output');
+        const dictationStart = document.getElementById('dictation-start');
+        const dictationStop = document.getElementById('dictation-stop');
+        const dictationClear = document.getElementById('dictation-clear');
+        const dictationSave = document.getElementById('dictation-save');
+        const dictationStatus = document.getElementById('dictation-status');
+        const dictationTextarea = document.getElementById('dictation-textarea');
+        const reminderTitle = document.getElementById('reminder-title');
+        const reminderTime = document.getElementById('reminder-time');
+        const reminderRepeat = document.getElementById('reminder-repeat');
+        const addReminderBtn = document.getElementById('add-reminder');
+        const remindersList = document.getElementById('reminders-list');
+        const noteContent = document.getElementById('note-content');
+        const addNoteBtn = document.getElementById('add-note');
+        const notesList = document.getElementById('notes-list');
+        const expenseAmount = document.getElementById('expense-amount');
+        const expenseCategory = document.getElementById('expense-category');
+        const addExpenseBtn = document.getElementById('add-expense');
+        const expensesList = document.getElementById('expenses-list');
+        const scheduleTitle = document.getElementById('schedule-title');
+        const scheduleTime = document.getElementById('schedule-time');
+        const addScheduleBtn = document.getElementById('add-schedule');
+        const scheduleList = document.getElementById('schedule-list');
+        const todaySummary = document.getElementById('today-summary');
+        const quickReminderBtn = document.getElementById('quick-reminder');
+        const quickNoteBtn = document.getElementById('quick-note');
+        const quickExpenseBtn = document.getElementById('quick-expense');
+        const voiceCommandBtn = document.getElementById('voice-command-btn');
+        const voiceHelpBtn = document.getElementById('voice-help-btn');
+        const listeningOverlay = document.getElementById('listening-overlay');
+        const listeningIndicator = document.getElementById('listening-indicator');
+        const listeningStatus = document.getElementById('listening-status');
+        const helpPanel = document.getElementById('help-panel');
+        const helpClose = document.querySelector('.help-close');
+        const toast = document.getElementById('toast');
+        const pwaInstallBanner = document.getElementById('pwa-install-banner');
+        const pwaInstallBtn = document.getElementById('pwa-install-btn');
+
+        // Initialize Speech Recognition
+        let dictationRecognition = null;
+        let commandRecognition = null;
+        let isDictationListening = false;
+        let isCommandListening = false;
+
+        // Initialize Speech Synthesis
+        const synth = window.speechSynthesis;
+
+        // Initialize the app
+        function init() {
+            renderAll();
+            setupEventListeners();
+            setupSpeechRecognition();
+            setupPWA();
+            startAlarmCheck();
+            showTodaySummary();
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            // Tab switching
+            tabButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const tabName = btn.dataset.tab;
+                    Object.values(tabs).forEach(tab => tab.classList.remove('active'));
+                    tabButtons.forEach(b => b.classList.remove('active'));
+                    tabs[tabName].classList.add('active');
+                    btn.classList.add('active');
+                });
+            });
+
+            // Dictation controls
+            dictationStart.addEventListener('click', startDictation);
+            dictationStop.addEventListener('click', stopDictation);
+            dictationClear.addEventListener('click', clearDictation);
+            dictationSave.addEventListener('click', saveDictation);
+
+            // Tab controls
+            addReminderBtn.addEventListener('click', addReminder);
+            addNoteBtn.addEventListener('click', addNote);
+            addExpenseBtn.addEventListener('click', addExpense);
+            addScheduleBtn.addEventListener('click', addSchedule);
+
+            // Voice command controls
+            voiceCommandBtn.addEventListener('click', startVoiceCommand);
+            voiceHelpBtn.addEventListener('click', showHelpPanel);
+            helpClose.addEventListener('click', hideHelpPanel);
+
+            // Quick action buttons
+            quickReminderBtn.addEventListener('click', () => {
+                switchTab('reminders');
+                reminderTitle.focus();
+            });
+            quickNoteBtn.addEventListener('click', () => {
+                switchTab('notes');
+                noteContent.focus();
+            });
+            quickExpenseBtn.addEventListener('click', () => {
+                switchTab('expenses');
+                expenseAmount.focus();
+            });
+
+            // PWA install
+            pwaInstallBtn.addEventListener('click', installPWA);
+        }
+
+        // Switch tab helper
+        function switchTab(tabName) {
+            Object.values(tabs).forEach(tab => tab.classList.remove('active'));
+            tabButtons.forEach(btn => btn.classList.remove('active'));
+            tabs[tabName].classList.add('active');
+            document.querySelector(`.tab-btn[data-tab="${tabName}"]`).classList.add('active');
+        }
+
+        // Setup Speech Recognition
+        function setupSpeechRecognition() {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognition) {
+                showToast('Speech recognition not supported in this browser', true);
+                return;
+            }
+
+            // Dictation recognition (continuous)
+            dictationRecognition = new SpeechRecognition();
+            dictationRecognition.continuous = true;
+            dictationRecognition.interimResults = true;
+            dictationRecognition.lang = 'en-US';
+
+            dictationRecognition.onresult = (event) => {
+                let interimTranscript = '';
+                let finalTranscript = '';
+
+                for (let i = event.resultIndex; i < event.results.length; i++) {
+                    const transcript = event.results[i][0].transcript;
+                    if (event.results[i].isFinal) {
+                        finalTranscript += transcript + ' ';
+                    } else {
+                        interimTranscript += transcript;
+                    }
+                }
+
+                dictationOutput.innerHTML = finalTranscript +
+                    `<span style="color: var(--muted)">(${interimTranscript})</span>`;
+                dictationStatus.textContent = `Listening... ${Math.floor(event.results[event.resultIndex][0].confidence * 100)}%`;
+            };
+
+            dictationRecognition.onend = () => {
+                isDictationListening = false;
+                dictationStart.disabled = false;
+                dictationStop.disabled = true;
+                dictationStatus.textContent = 'Click microphone to start dictation';
+            };
+
+            dictationRecognition.onerror = (event) => {
+                console.error('Speech recognition error:', event.error);
+                dictationStatus.textContent = `Error: ${event.error}`;
+                isDictationListening = false;
+                dictationStart.disabled = false;
+                dictationStop.disabled = true;
+            };
+
+            // Command recognition (single shot)
+            commandRecognition = new SpeechRecognition();
+            commandRecognition.continuous = false;
+            commandRecognition.interimResults = false;
+            commandRecognition.lang = 'en-US';
+
+            commandRecognition.onresult = (event) => {
+                const command = event.results[0][0].transcript.trim();
+                processVoiceCommand(command);
+            };
+
+            commandRecognition.onend = () => {
+                isCommandListening = false;
+                hideListeningOverlay();
+            };
+
+            commandRecognition.onerror = (event) => {
+                console.error('Command recognition error:', event.error);
+                showToast(`Speech error: ${event.error}`, true);
+                isCommandListening = false;
+                hideListeningOverlay();
+            };
+        }
+
+        // Start dictation
+        function startDictation() {
+            if (!dictationRecognition) return;
+
+            dictationRecognition.start();
+            isDictationListening = true;
+            dictationStart.disabled = true;
+            dictationStop.disabled = false;
+            dictationOutput.innerHTML = '';
+            dictationStatus.textContent = 'Listening...';
+        }
+
+        // Stop dictation
+        function stopDictation() {
+            if (!dictationRecognition) return;
+
+            dictationRecognition.stop();
+            isDictationListening = false;
+            dictationStart.disabled = false;
+            dictationStop.disabled = true;
+            dictationStatus.textContent = 'Dictation stopped';
+        }
+
+        // Clear dictation
+        function clearDictation() {
+            dictationOutput.innerHTML = '';
+            dictationTextarea.value = '';
+            dictationStatus.textContent = 'Ready';
+        }
+
+        // Save dictation
+        function saveDictation() {
+            const text = dictationOutput.textContent || dictationTextarea.value.trim();
+            if (!text) {
+                showToast('Nothing to save', true);
+                return;
+            }
+
+            const note = {
+                id: Date.now(),
+                content: text,
+                timestamp: new Date().toISOString()
+            };
+
+            state.notes.push(note);
+            saveState();
+            renderNotes();
+            showToast('Note saved from dictation');
+            clearDictation();
+        }
+
+        // Start voice command
+        function startVoiceCommand() {
+            if (!commandRecognition) return;
+
+            showListeningOverlay();
+            commandRecognition.start();
+            isCommandListening = true;
+            voiceCommandBtn.disabled = true;
+            voiceCommandBtn.innerHTML = '⏹️';
+        }
+
+        // Stop voice command (called by recognition onend/onerror)
+        function stopVoiceCommand() {
+            isCommandListening = false;
+            voiceCommandBtn.disabled = false;
+            voiceCommandBtn.innerHTML = '⚡';
+        }
+
+        // Show listening overlay
+        function showListeningOverlay() {
+            listeningOverlay.classList.add('active');
+            listeningIndicator.classList.add('pulsing');
+            listeningStatus.textContent = 'Listening for command...';
+        }
+
+        // Hide listening overlay
+        function hideListeningOverlay() {
+            listeningOverlay.classList.remove('active');
+            listeningIndicator.classList.remove('pulsing');
+            stopVoiceCommand();
+        }
+
+        // Process voice command
+        function processVoiceCommand(command) {
+            console.log('Processing command:', command);
+
+            // Add to voice history
+            const historyEntry = {
+                command: command,
+                timestamp: new Date().toISOString(),
+                recognized: false
+            };
+
+            // Try to parse command
+            let actionTaken = '';
+            let success = false;
+
+            // Reminder patterns
+            const reminderMatch = command.match(/remind me to (.+?) at (.+)/i) ||
+                                command.match(/set a reminder to (.+?) at (.+)/i);
+            if (reminderMatch) {
+                const [, title, timeStr] = reminderMatch;
+                const reminder = {
+                    id: Date.now(),
+                    title: title.trim(),
+                    time: timeStr.trim(),
+                    repeat: 'none',
+                    timestamp: new Date().toISOString()
+                };
+                state.reminders.push(reminder);
+                actionTaken = `Set reminder: "${title}" at ${timeStr}`;
+                success = true;
+            }
+
+            // Expense patterns
+            const expenseMatch = command.match(/spent (\d+(?:\.\d+)?) on (.+)/i) ||
+                              command.match(/add expense of (\d+(?:\.\d+)?) for (.+)/i);
+            if (expenseMatch) {
+                const [, amount, category] = expenseMatch;
+                const expense = {
+                    id: Date.now(),
+                    amount: parseFloat(amount),
+                    category: category.trim(),
+                    timestamp: new Date().toISOString()
+                };
+                state.expenses.push(expense);
+                actionTaken = `Logged expense: $${amount} for ${category}`;
+                success = true;
+            }
+
+            // Note patterns
+            const noteMatch = command.match(/add a note (.+)/i);
+            if (noteMatch) {
+                const [, content] = noteMatch;
+                const note = {
+                    id: Date.now(),
+                    content: content.trim(),
+                    timestamp: new Date().toISOString()
+                };
+                state.notes.push(note);
+                actionTaken = `Added note: "${content}"`;
+                success = true;
+            }
+
+            // Schedule patterns
+            const scheduleMatch = command.match(/schedule a meeting with (.+?) at (.+)/i) ||
+                              command.match(/schedule (.+?) at (.+)/i);
+            if (scheduleMatch) {
+                const [, title, timeStr] = scheduleMatch;
+                const schedule = {
+                    id: Date.now(),
+                    title: title.trim(),
+                    time: timeStr.trim(),
+                    timestamp: new Date().toISOString()
+                };
+                state.schedule.push(schedule);
+                actionTaken = `Scheduled: "${title}" at ${timeStr}`;
+                success = true;
+            }
+
+            // Navigation patterns
+            const navMatch = command.match(/(go to|open|show) (.+)/i);
+            if (navMatch) {
+                const [, , target] = navMatch;
+                const targetLower = target.trim().toLowerCase();
+                const tabMap = {
+                    'reminders': 'reminders',
+                    'notes': 'notes',
+                    'expenses': 'expenses',
+                    'schedule': 'schedule',
+                    'dashboard': 'dashboard',
+                    'voice notes': 'voice-notes',
+                    'dictation': 'dictation'
+                };
+
+                if (tabMap[targetLower]) {
+                    switchTab(tabMap[targetLower]);
+                    actionTaken = `Switched to ${target}`;
+                    success = true;
+                } else if (targetLower === 'voice command log' || targetLower === 'command log') {
+                    switchTab('voice-notes');
+                    actionTaken = 'Opened command log';
+                    success = true;
+                }
+            }
+
+            // Update history entry
+            historyEntry.recognized = success;
+            historyEntry.action = actionTaken || 'Command not recognized';
+            state.voiceHistory.push(historyEntry);
+
+            // Add to command log
+            const logEntry = {
+                command: command,
+                action: actionTaken,
+                timestamp: new Date().toISOString(),
+                recognized: success
+            };
+            state.commandLog.push(logEntry);
+
+            // Save state
+            saveState();
+
+            // Render updates
+            renderAll();
+
+            // Provide speech feedback
+            if (success) {
+                speakFeedback(actionTaken);
+            } else {
+                speakFeedback(`Sorry, I didn't understand: "${command}". Please try again.`);
+            }
+
+            // Show toast
+            showToast(success ? actionTaken : `Command not recognized: "${command}"`, !success);
+        }
+
+        // Speak feedback
+        function speakFeedback(text) {
+            if ('speechSynthesis' in window) {
+                // Cancel any ongoing speech
+                synth.cancel();
+
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.rate = 1.0;
+                utterance.pitch = 1.0;
+                utterance.volume = 0.8;
+                synth.speak(utterance);
+            }
+        }
+
+        // Add reminder
+        function addReminder() {
+            const title = reminderTitle.value.trim();
+            const time = reminderTime.value;
+            const repeat = reminderRepeat.value;
+
+            if (!title || !time) {
+                showToast('Please enter title and time', true);
+                return;
+            }
+
+            const reminder = {
+                id: Date.now(),
+                title: title,
+                time: time,
+                repeat: repeat,
+                timestamp: new Date().toISOString()
+            };
+
+            state.reminders.push(reminder);
+            saveState();
+            renderReminders();
+            showToast('Reminder added');
+
+            // Clear inputs
+            reminderTitle.value = '';
+            reminderTime.value = '';
+            reminderRepeat.value = 'none';
+        }
+
+        // Add note
+        function addNote() {
+            const content = noteContent.value.trim();
+            if (!content) {
+                showToast('Please enter note content', true);
+                return;
+            }
+
+            const note = {
+                id: Date.now(),
+                content: content,
+                timestamp: new Date().toISOString()
+            };
+
+            state.notes.push(note);
+            saveState();
+            renderNotes();
+            showToast('Note added');
+            noteContent.value = '';
+        }
+
+        // Add expense
+        function addExpense() {
+            const amount = expenseAmount.value.trim();
+            const category = expenseCategory.value.trim();
+
+            if (!amount || !category) {
+                showToast('Please enter amount and category', true);
+                return;
+            }
+
+            const expense = {
+                id: Date.now(),
+                amount: parseFloat(amount),
+                category: category,
+                timestamp: new Date().toISOString()
+            };
+
+            state.expenses.push(expense);
+            saveState();
+            renderExpenses();
+            showToast('Expense added');
+
+            // Clear inputs
+            expenseAmount.value = '';
+            expenseCategory.value = '';
+        }
+
+        // Add schedule event
+        function addSchedule() {
+            const title = scheduleTitle.value.trim();
+            const time = scheduleTime.value;
+
+            if (!title || !time) {
+                showToast('Please enter title and time', true);
+                return;
+            }
+
+            const schedule = {
+                id: Date.now(),
+                title: title,
+                time: time,
+                timestamp: new Date().toISOString()
+            };
+
+            state.schedule.push(schedule);
+            saveState();
+            renderSchedule();
+            showToast('Event scheduled');
+
+            // Clear inputs
+            scheduleTitle.value = '';
+            scheduleTime.value = '';
+        }
+
+        // Delete reminder
+        function deleteReminder(id) {
+            state.reminders = state.reminders.filter(r => r.id !== id);
+            saveState();
+            renderReminders();
+            showToast('Reminder deleted');
+        }
+
+        // Delete note
+        function deleteNote(id) {
+            state.notes = state.notes.filter(n => n.id !== id);
+            saveState();
+            renderNotes();
+            showToast('Note deleted');
+        }
+
+        // Delete expense
+        function deleteExpense(id) {
+            state.expenses = state.expenses.filter(e => e.id !== id);
+            saveState();
+            renderExpenses();
+            showToast('Expense deleted');
+        }
+
+        // Delete schedule event
+        function deleteSchedule(id) {
+            state.schedule = state.schedule.filter(s => s.id !== id);
+            saveState();
+            renderSchedule();
+            showToast('Event deleted');
+        }
+
+        // Generate ICS file for reminder
+        function generateReminderICS(reminder) {
+            const startTime = new Date();
+            const [hours, minutes] = reminder.time.split(':').map(Number);
+            startTime.setHours(hours, minutes, 0, 0);
+
+            // If time has passed today, schedule for tomorrow
+            if (startTime < new Date()) {
+                startTime.setDate(startTime.getDate() + 1);
+            }
+
+            const endTime = new Date(startTime.getTime() + 60 * 60 * 1000); // 1 hour duration
+
+            const uid = `reminder-${reminder.id}@commanddeck`;
+            const stamp = new Date().toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+            const start = startTime.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+            const end = endTime.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+
+            let ics = [
+                'BEGIN:VCALENDAR',
+                'VERSION:2.0',
+                'PRODID:-//Command Deck//Reminder//EN',
+                'BEGIN:VEVENT',
+                `UID:${uid}`,
+                `DTSTAMP:${stamp}`,
+                `DTSTART:${start}`,
+                `DTEND:${end}`,
+                `SUMMARY:${reminder.title}`,
+                'DESCRIPTION:Reminder from Command Deck',
+                'END:VEVENT',
+                'END:VCALENDAR'
+            ].join('\r\n');
+
+            return ics;
+        }
+
+        // Generate ICS file for schedule event
+        function generateScheduleICS(event) {
+            const startTime = new Date(event.time);
+            const endTime = new Date(startTime.getTime() + 60 * 60 * 1000); // 1 hour duration
+
+            const uid = `schedule-${event.id}@commanddeck`;
+            const stamp = new Date().toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+            const start = startTime.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+            const end = endTime.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+
+            let ics = [
+                'BEGIN:VCALENDAR',
+                'VERSION:2.0',
+                'PRODID:-//Command Deck//Schedule//EN',
+                'BEGIN:VEVENT',
+                `UID:${uid}`,
+                `DTSTAMP:${stamp}`,
+                `DTSTART:${start}`,
+                `DTEND:${end}`,
+                `SUMMARY:${event.title}`,
+                'DESCRIPTION:Event from Command Deck',
+                'END:VEVENT',
+                'END:VCALENDAR'
+            ].join('\r\n');
+
+            return ics;
+        }
+
+        // Download ICS file
+        function downloadICS(content, filename) {
+            const blob = new Blob([content], { type: 'text/calendar' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            setTimeout(() => {
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            }, 0);
+        }
+
+        // Render all sections
+        function renderAll() {
+            renderVoiceNotes();
+            renderDictation();
+            renderReminders();
+            renderNotes();
+            renderExpenses();
+            renderSchedule();
+            renderDashboard();
+            showTodaySummary();
+        }
+
+        // Render voice notes/command log
+        function renderVoiceNotes() {
+            commandLogEl.innerHTML = '';
+
+            // Show recent commands (last 20)
+            const recentLogs = state.commandLog.slice(-20).reverse();
+
+            recentLogs.forEach(log => {
+                const entry = document.createElement('div');
+                entry.className = `log-entry ${log.recognized ? '' : 'log-unrecognized'}`;
+
+                const commandEl = document.createElement('div');
+                commandEl.className = 'log-command';
+                commandEl.textContent = `🎤 "${log.command}"`;
+
+                const actionEl = document.createElement('div');
+                actionEl.className = 'log-action';
+                actionEl.textContent = log.recognized ? `✅ ${log.action}` : `❌ ${log.action}`;
+
+                entry.appendChild(commandEl);
+                entry.appendChild(actionEl);
+                commandLogEl.appendChild(entry);
+            });
+
+            if (state.commandLog.length === 0) {
+                const emptyEl = document.createElement('div');
+                emptyEl.className = 'muted';
+                emptyEl.textContent = 'No voice commands yet. Tap the lightning bolt button to try voice commands!';
+                commandLogEl.appendChild(emptyEl);
+            }
+        }
+
+        // Render dictation
+        function renderDictation() {
+            // Nothing special needed here
+        }
+
+        // Render reminders
+        function renderReminders() {
+            remindersList.innerHTML = '';
+
+            if (state.reminders.length === 0) {
+                const emptyEl = document.createElement('div');
+                emptyEl.className = 'muted';
+                emptyEl.textContent = 'No reminders yet. Add one using voice or the form above.';
+                remindersList.appendChild(emptyEl);
+                return;
+            }
+
+            state.reminders.forEach(reminder => {
+                const item = document.createElement('div');
+                item.className = 'item';
+
+                const timeStr = new Date().setHours(
+                    parseInt(reminder.time.split(':')[0]),
+                    parseInt(reminder.time.split(':')[1]),
+                    0, 0
+                );
+
+                const isDue = new Date() >= new Date(timeStr);
+
+                item.innerHTML = `
+                    <div class="item-content">
+                        <div class="item-title">${reminder.title}</div>
+                        <div class="item-meta">
+                            ⏰ ${reminder.time} ${reminder.repeat !== 'none' ? `(${reminder.repeat})` : ''}
+                            ${isDue ? '<span style="color: var(--danger)"> • Due!</span>' : ''}
+                        </div>
+                    </div>
+                    <div class="item-actions">
+                        <button class="btn-icon secondary" onclick="deleteReminder(${reminder.id})">🗑️</button>
+                        <button class="btn-icon secondary" onclick="downloadCalendarItem('reminder', ${reminder.id})">📅</button>
+                    </div>
+                `;
+
+                remindersList.appendChild(item);
+            });
+        }
+
+        // Render notes
+        function renderNotes() {
+            notesList.innerHTML = '';
+
+            if (state.notes.length === 0) {
+                const emptyEl = document.createElement('div');
+                emptyEl.className = 'muted';
+                emptyEl.textContent = 'No notes yet. Add one using voice or the form above.';
+                notesList.appendChild(emptyEl);
+                return;
+            }
+
+            state.notes.forEach(note => {
+                const item = document.createElement('div');
+                item.className = 'item';
+
+                const date = new Date(note.timestamp);
+                const timeStr = date.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+
+                item.innerHTML = `
+                    <div class="item-content">
+                        <div class="item-title">${note.content}</div>
+                        <div class="item-meta">📅 ${timeStr}</div>
+                    </div>
+                    <div class="item-actions">
+                        <button class="btn-icon secondary" onclick="deleteNote(${note.id})">🗑️</button>
+                    </div>
+                `;
+
+                notesList.appendChild(item);
+            });
+        }
+
+        // Render expenses
+        function renderExpenses() {
+            expensesList.innerHTML = '';
+
+            if (state.expenses.length === 0) {
+                const emptyEl = document.createElement('div');
+                emptyEl.className = 'muted';
+                emptyEl.textContent = 'No expenses yet. Add one using voice or the form above.';
+                expensesList.appendChild(emptyEl);
+                return;
+            }
+
+            const total = state.expenses.reduce((sum, exp) => sum + exp.amount, 0);
+
+            state.expenses.forEach(expense => {
+                const item = document.createElement('div');
+                item.className = 'item';
+
+                const date = new Date(expense.timestamp);
+                const timeStr = date.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+
+                item.innerHTML = `
+                    <div class="item-content">
+                        <div class="item-title">$${expense.amount} for ${expense.category}</div>
+                        <div class="item-meta">📅 ${timeStr}</div>
+                    </div>
+                    <div class="item-actions">
+                        <button class="btn-icon secondary" onclick="deleteExpense(${expense.id})">🗑️</button>
+                    </div>
+                `;
+
+                expensesList.appendChild(item);
+            });
+
+            // Add total row
+            const totalItem = document.createElement('div');
+            totalItem.className = 'item total';
+            totalItem.innerHTML = `
+                <div class="item-content">
+                    <div class="item-title"><strong>Total: $${total.toFixed(2)}</strong></div>
+                    <div class="item-meta"></div>
+                </div>
+                <div class="item-actions"></div>
+            `;
+            expensesList.appendChild(totalItem);
+        }
+
+        // Render schedule
+        function renderSchedule() {
+            scheduleList.innerHTML = '';
+
+            if (state.schedule.length === 0) {
+                const emptyEl = document.createElement('div');
+                emptyEl.className = 'muted';
+                emptyEl.textContent = 'No scheduled events yet. Add one using voice or the form above.';
+                scheduleList.appendChild(emptyEl);
+                return;
+            }
+
+            state.schedule.forEach(event => {
+                const item = document.createElement('div');
+                item.className = 'item';
+
+                const date = new Date(event.time);
+                const timeStr = date.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+                const dateStr = date.toLocaleDateString([], {month: 'short', day: 'numeric'});
+
+                item.innerHTML = `
+                    <div class="item-content">
+                        <div class="item-title">${event.title}</div>
+                        <div class="item-meta">📅 ${dateStr} at ${timeStr}</div>
+                    </div>
+                    <div class="item-actions">
+                        <button class="btn-icon secondary" onclick="deleteSchedule(${event.id})">🗑️</button>
+                        <button class="btn-icon secondary" onclick="downloadCalendarItem('schedule', ${event.id})">📅</button>
+                    </div>
+                `;
+
+                scheduleList.appendChild(item);
+            });
+        }
+
+        // Render dashboard
+        function renderDashboard() {
+            // Dashboard is updated via showTodaySummary
+        }
+
+        // Show today's summary
+        function showTodaySummary() {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+
+            const todayReminders = state.reminders.filter(r => {
+                const remDate = new Date();
+                const [hours, minutes] = r.time.split(':').map(Number);
+                remDate.setHours(hours, minutes, 0, 0);
+                return remDate.getTime() === today.getTime();
+            });
+
+            const todayExpenses = state.expenses.filter(e => {
+                const expDate = new Date(e.timestamp);
+                expDate.setHours(0, 0, 0, 0);
+                return expDate.getTime() === today.getTime();
+            });
+
+            const todaySchedule = state.schedule.filter(s => {
+                const schedDate = new Date(s.time);
+                schedDate.setHours(0, 0, 0, 0);
+                return schedDate.getTime() === today.getTime();
+            });
+
+            const expenseTotal = todayExpenses.reduce((sum, exp) => sum + exp.amount, 0);
+
+            let summary = `Today: ${todayReminders.length} reminders, `;
+            summary += `$${expenseTotal.toFixed(2)} in expenses, `;
+            summary += `${todaySchedule.length} scheduled events`;
+
+            todaySummary.textContent = summary;
+        }
+
+        // Download calendar item (reminder or schedule)
+        function downloadCalendarItem(type, id) {
+            let item, filename;
+
+            if (type === 'reminder') {
+                item = state.reminders.find(r => r.id === id);
+                if (!item) return;
+                filename = `reminder-${item.id}.ics`;
+                const ics = generateReminderICS(item);
+                downloadICS(ics, filename);
+            } else if (type === 'schedule') {
+                item = state.schedule.find(s => s.id === id);
+                if (!item) return;
+                filename = `schedule-${item.id}.ics`;
+                const ics = generateScheduleICS(item);
+                downloadICS(ics, filename);
+            }
+
+            showToast(`Calendar file downloaded: ${filename}`);
+        }
+
+        // Save state to localStorage
+        function saveState() {
+            localStorage.setItem('reminders', JSON.stringify(state.reminders));
+            localStorage.setItem('notes', JSON.stringify(state.notes));
+            localStorage.setItem('expenses', JSON.stringify(state.expenses));
+            localStorage.setItem('schedule', JSON.stringify(state.schedule));
+            localStorage.setItem('voiceHistory', JSON.stringify(state.voiceHistory));
+            localStorage.setItem('commandLog', JSON.stringify(state.commandLog));
+        }
+
+        // Show toast notification
+        function showToast(message, isError = false) {
+            toast.textContent = message;
+            toast.style.background = isError ? var(--danger) : var(--accent);
+            toast.classList.add('show');
+
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // Setup PWA
+        function setupPWA() {
+            // Check if service workers are supported
+            if ('serviceWorker' in navigator) {
+                window.addEventListener('load', () => {
+                    navigator.serviceWorker.register('service-worker.js')
+                        .then(registration => {
+                            console.log('ServiceWorker registration successful with scope: ', registration.scope);
+                        })
+                        .catch(error => {
+                            console.log('ServiceWorker registration failed: ', error);
+                        });
+                });
+            }
+
+            // Show install banner if criteria met
+            let deferredPrompt;
+            window.addEventListener('beforeinstallprompt', (e) => {
+                // Prevent Chrome 67 and earlier from automatically showing the prompt
+                e.preventDefault();
+                // Stash the event so it can be triggered later.
+                deferredPrompt = e;
+                // Show the install banner
+                pwaInstallBanner.classList.add('show');
+            });
+        }
+
+        // Install PWA
+        function installPWA() {
+            // Hide the install banner
+            pwaInstallBanner.classList.remove('show');
+
+            // Show the prompt
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                // Wait for the user to respond to the prompt
+                deferredPrompt.userChoice.then((choiceResult) => {
+                    if (choiceResult.outcome === 'accepted') {
+                        console.log('User accepted the install prompt');
+                    } else {
+                        console.log('User dismissed the install prompt');
+                    }
+                    deferredPrompt = null;
+                });
+            }
+        }
+
+        // Alarm check - runs every 20 seconds
+        function startAlarmCheck() {
+            setInterval(checkAlarms, 20000);
+            checkAlarms(); // Initial check
+        }
+
+        // Check for due reminders
+        function checkAlarms() {
+            const now = new Date();
+
+            state.reminders.forEach(reminder => {
+                // Skip if already triggered today (for recurring)
+                if (reminder.lastTriggered === now.toDateString()) return;
+
+                const [hours, minutes] = reminder.time.split(':').map(Number);
+                const reminderTime = new Date();
+                reminderTime.setHours(hours, minutes, 0, 0);
+
+                // If time has passed today, check if it's due
+                if (reminderTime <= now) {
+                    // Check if it's time to trigger (within the last 20 seconds)
+                    const timeDiff = now - reminderTime;
+                    if (timeDiff >= 0 && timeDiff < 20000) { // Within 20 second window
+                        triggerAlarm(reminder);
+                        reminder.lastTriggered = now.toDateString();
+                        saveState();
+                    }
+                }
+            });
+        }
+
+        // Trigger alarm for reminder
+        function triggerAlarm(reminder) {
+            // Play beep sound
+            const beep = new Audio('data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAILyAAESsAAACABAAZGF0YQAAAAAA');
+            beep.play().catch(e => console.log('Audio play failed:', e));
+
+            // Show browser notification if permission granted
+            if (Notification.permission === 'granted') {
+                new Notification('Command Deck Reminder', {
+                    body: reminder.title,
+                    icon: 'icon-192.png'
+                });
+            }
+
+            // Show alert
+            setTimeout(() => {
+                alert(`⏰ Reminder: ${reminder.title}\nTime: ${reminder.time}`);
+            }, 100);
+
+            // Speak the reminder
+            speakFeedback(`Reminder: ${reminder.title}`);
+        }
+
+        // Request notification permission
+        function requestNotificationPermission() {
+            if ('Notification' in window && Notification.permission !== 'granted') {
+                Notification.requestPermission().then(permission => {
+                    if (permission === 'granted') {
+                        showToast('Notification permission granted');
+                    }
+                });
+            }
+        }
+
+        // Initialize the app when DOM is loaded
+        document.addEventListener('DOMContentLoaded', init);
+
+        // Request notification permission on first interaction
+        document.addEventListener('first-click', () => {
+            requestNotificationPermission();
+        }, { once: true });
+
+        // Handle visibility change to pause/resume recognition
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) {
+                if (isDictationListening) stopDictation();
+                if (isCommandListening) {
+                    commandRecognition.abort();
+                    hideListeningOverlay();
+                }
+            }
+        });
+    </script>
+</body>
+</html>

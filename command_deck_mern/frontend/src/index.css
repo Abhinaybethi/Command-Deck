@@ -1,0 +1,1022 @@
+/* =========================================================================
+   COMMAND DECK — Vintage Memory Journal
+   A retro, paper-and-ink design system. Warm sepia, brass, candle-amber,
+   and a hand-aged aesthetic.
+   ========================================================================= */
+
+:root {
+  /* ---- Palette: aged paper, ink, brass, candlelight ---- */
+  --paper:        #f3e6c8;   /* warm aged paper */
+  --paper-deep:   #e7d3a8;   /* darker, foxed paper */
+  --paper-edge:   #c9a86a;   /* deckle / torn edge */
+  --ink:          #2b1d0e;   /* iron-gall ink, near-black brown */
+  --ink-soft:     #4b3621;   /* faded ink for secondary text */
+  --brass:        #b8893a;   /* polished brass */
+  --brass-deep:   #8a5e1f;   /* tarnished brass */
+  --brass-light:  #e3b661;   /* candlelight highlight */
+  --amber:        #c8782a;   /* candle flame / wax */
+  --vermilion:    #a4321d;   /* wax seal red */
+  --emerald:      #355c3a;   /* vintage green ink */
+  --wine:         #6b1f1f;   /* burgundy */
+  --shadow:       rgba(43, 29, 14, 0.35);
+  --shadow-soft:  rgba(43, 29, 14, 0.18);
+
+  /* ---- Type stacks ---- */
+  --font-display: 'IM Fell English', 'Cormorant Garamond', 'Georgia', serif;
+  --font-body:    'Cormorant Garamond', 'Georgia', 'Times New Roman', serif;
+  --font-type:    'Special Elite', 'Courier New', monospace;
+}
+
+/* =========================================================================
+   GLOBAL RESET
+   ========================================================================= */
+* { box-sizing: border-box; }
+
+html, body, #root {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+}
+
+body {
+  font-family: var(--font-body);
+  font-size: 1.05rem;
+  line-height: 1.55;
+  color: var(--ink);
+  /* Layered aged-paper background:
+     1) a subtle radial vignette (candle in the room)
+     2) a paper-grain SVG noise
+     3) the base sepia wash */
+  background-color: #d9c393;
+  background-image:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 220, 150, 0.45) 0%, transparent 55%),
+    radial-gradient(ellipse at 50% 100%, rgba(70, 40, 15, 0.25) 0%, transparent 60%),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.18  0 0 0 0 0.12  0 0 0 0 0.05  0 0 0 0.18 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),
+    linear-gradient(135deg, #efdfb4 0%, #d6bd86 100%);
+  background-attachment: fixed, fixed, fixed, fixed;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+/* Faint, slowly drifting dust particles on top of everything */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background-image:
+    radial-gradient(1px 1px at 10% 20%, rgba(255, 235, 180, 0.7), transparent 60%),
+    radial-gradient(1px 1px at 30% 80%, rgba(255, 235, 180, 0.5), transparent 60%),
+    radial-gradient(1px 1px at 60% 35%, rgba(255, 235, 180, 0.6), transparent 60%),
+    radial-gradient(1px 1px at 80% 70%, rgba(255, 235, 180, 0.5), transparent 60%),
+    radial-gradient(1px 1px at 45% 15%, rgba(255, 235, 180, 0.7), transparent 60%),
+    radial-gradient(1px 1px at 90% 45%, rgba(255, 235, 180, 0.5), transparent 60%);
+  background-size: 600px 600px;
+  animation: dustDrift 60s linear infinite;
+  opacity: 0.6;
+}
+
+@keyframes dustDrift {
+  from { background-position: 0 0, 0 0, 0 0, 0 0, 0 0, 0 0; }
+  to   { background-position: 600px -200px, -400px 300px, 500px 200px, -300px -150px, 250px 400px, -200px -250px; }
+}
+
+/* Subtle film grain over the whole page */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='1.6' numOctaves='1' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.10  0 0 0 0 0.06  0 0 0 0 0.02  0 0 0 0.10 0'/></filter><rect width='100%' height='100%' filter='url(%23g)'/></svg>");
+  opacity: 0.35;
+  mix-blend-mode: multiply;
+}
+
+/* Headings — display serif, with a soft "ink bleed" shadow */
+h1, h2, h3, h4, h5, h6,
+.h1, .h2, .h3, .h4, .h5, .h6 {
+  font-family: var(--font-display);
+  color: var(--ink);
+  letter-spacing: 0.01em;
+  text-shadow: 0 1px 0 rgba(255, 240, 200, 0.5), 0 0 12px rgba(80, 50, 20, 0.18);
+}
+
+h1, .h1 { font-size: 2.4rem; }
+h2, .h2 { font-size: 1.6rem; }
+h3, .h3 { font-size: 1.25rem; }
+
+a {
+  color: var(--brass-deep);
+  text-decoration: none;
+  border-bottom: 1px dashed transparent;
+  transition: color 0.25s ease, border-color 0.25s ease;
+}
+a:hover {
+  color: var(--vermilion);
+  border-bottom-color: var(--vermilion);
+}
+
+code, pre {
+  font-family: var(--font-type);
+}
+
+/* =========================================================================
+   APP SHELL — leather strap nav + main canvas
+   ========================================================================= */
+.App {
+  position: relative;
+  z-index: 3;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.vintage-nav {
+  position: relative;
+  background:
+    linear-gradient(180deg, #5b3920 0%, #3a2412 50%, #2a1808 100%);
+  border-bottom: 3px solid var(--brass);
+  box-shadow:
+    0 4px 16px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(255, 220, 160, 0.15);
+  padding: 0.85rem 1.5rem;
+  z-index: 10;
+}
+
+.vintage-nav::before,
+.vintage-nav::after {
+  content: '';
+  position: absolute;
+  left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--brass-light), transparent);
+  opacity: 0.6;
+}
+.vintage-nav::before { top: 4px; }
+.vintage-nav::after  { bottom: 4px; }
+
+.vintage-nav__inner {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.vintage-nav__brand {
+  font-family: var(--font-type);
+  font-size: 1.55rem;
+  color: var(--brass-light);
+  text-decoration: none;
+  letter-spacing: 0.08em;
+  text-shadow: 0 0 8px rgba(255, 180, 80, 0.5), 0 0 16px rgba(255, 140, 50, 0.35);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border: none;
+}
+.vintage-nav__brand:hover {
+  color: #ffe1a8;
+  border: none;
+  animation: flicker 0.4s ease;
+}
+.vintage-nav__brand .glyph {
+  font-size: 1.4rem;
+  filter: drop-shadow(0 0 4px rgba(255, 180, 80, 0.6));
+}
+
+@keyframes flicker {
+  0%, 100% { text-shadow: 0 0 8px rgba(255,180,80,0.5), 0 0 16px rgba(255,140,50,0.35); }
+  20%      { text-shadow: 0 0 4px rgba(255,180,80,0.3), 0 0 8px rgba(255,140,50,0.2); }
+  40%      { text-shadow: 0 0 12px rgba(255,200,100,0.6), 0 0 24px rgba(255,160,60,0.4); }
+  60%      { text-shadow: 0 0 6px rgba(255,180,80,0.4), 0 0 12px rgba(255,140,50,0.3); }
+}
+
+.vintage-nav__links {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.5rem;
+  margin: 0 0 0 1.5rem;
+  padding: 0;
+}
+.vintage-nav__links .nav-item { margin: 0; }
+
+.vintage-nav__link {
+  position: relative;
+  display: inline-block;
+  padding: 0.45rem 0.9rem;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  color: var(--paper);
+  text-decoration: none;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  transition: color 0.25s, background 0.25s, border-color 0.25s, transform 0.25s;
+}
+.vintage-nav__link:hover {
+  color: var(--brass-light);
+  background: rgba(255, 200, 130, 0.08);
+  border-color: var(--brass-deep);
+  transform: translateY(-1px);
+}
+.vintage-nav__link.active {
+  color: #fff5dc;
+  background: linear-gradient(180deg, rgba(184, 137, 58, 0.35), rgba(138, 94, 31, 0.25));
+  border-color: var(--brass);
+  box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.35), 0 0 8px rgba(255, 180, 80, 0.25);
+}
+.vintage-nav__link.active::after {
+  content: '';
+  position: absolute;
+  left: 12%; right: 12%;
+  bottom: -6px;
+  height: 2px;
+  background: var(--brass-light);
+  border-radius: 1px;
+  box-shadow: 0 0 6px var(--brass-light);
+}
+
+.vintage-nav__spacer { flex: 1; }
+
+.vintage-nav__user {
+  font-family: var(--font-body);
+  color: var(--paper-deep);
+  font-style: italic;
+}
+
+.vintage-nav__logout {
+  background: transparent;
+  border: 1px solid var(--brass-deep);
+  color: var(--brass-light);
+  font-family: var(--font-display);
+  padding: 0.4rem 0.9rem;
+  border-radius: 2px;
+  cursor: pointer;
+  transition: all 0.25s;
+}
+.vintage-nav__logout:hover {
+  background: var(--vermilion);
+  border-color: var(--vermilion);
+  color: #fff5dc;
+  box-shadow: 0 0 12px rgba(164, 50, 29, 0.6);
+}
+
+.vintage-nav__toggler {
+  display: none;
+  background: transparent;
+  border: 1px solid var(--brass-deep);
+  color: var(--brass-light);
+  font-size: 1.2rem;
+  padding: 0.3rem 0.6rem;
+  border-radius: 2px;
+  cursor: pointer;
+}
+
+@media (max-width: 900px) {
+  .vintage-nav__toggler { display: inline-block; }
+  .vintage-nav__links {
+    flex-direction: column;
+    width: 100%;
+    margin-left: 0;
+    display: none;
+  }
+  .vintage-nav__links.open { display: flex; }
+}
+
+main.vintage-main {
+  position: relative;
+  z-index: 3;
+  flex: 1;
+  padding: 2rem 1.25rem 4rem;
+  max-width: 1180px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+/* =========================================================================
+   VINTAGE FRAME — aged paper card with deckle edges + brass corners
+   ========================================================================= */
+.vintage-frame {
+  position: relative;
+  background:
+    radial-gradient(ellipse at 30% 0%, rgba(255, 240, 200, 0.4) 0%, transparent 55%),
+    radial-gradient(ellipse at 80% 100%, rgba(120, 70, 25, 0.12) 0%, transparent 55%),
+    linear-gradient(180deg, var(--paper) 0%, var(--paper-deep) 100%);
+  border: 1px solid var(--paper-edge);
+  border-radius: 4px;
+  padding: 2.25rem 2rem 2rem;
+  margin: 1.5rem auto;
+  color: var(--ink);
+  box-shadow:
+    0 0 0 1px rgba(255, 240, 200, 0.4) inset,
+    0 2px 6px var(--shadow-soft),
+    0 18px 38px var(--shadow);
+  /* Paper grain over the frame too */
+  background-image:
+    radial-gradient(ellipse at 30% 0%, rgba(255, 240, 200, 0.4) 0%, transparent 55%),
+    radial-gradient(ellipse at 80% 100%, rgba(120, 70, 25, 0.12) 0%, transparent 55%),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='p'><feTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.20  0 0 0 0 0.13  0 0 0 0 0.05  0 0 0 0.10 0'/></filter><rect width='100%' height='100%' filter='url(%23p)'/></svg>"),
+    linear-gradient(180deg, var(--paper) 0%, var(--paper-deep) 100%);
+}
+
+/* Faux foxing spots */
+.vintage-frame::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background-image:
+    radial-gradient(circle at 8% 12%, rgba(150, 90, 30, 0.18) 0 6px, transparent 7px),
+    radial-gradient(circle at 92% 22%, rgba(150, 90, 30, 0.12) 0 4px, transparent 5px),
+    radial-gradient(circle at 18% 88%, rgba(150, 90, 30, 0.15) 0 5px, transparent 6px),
+    radial-gradient(circle at 78% 80%, rgba(150, 90, 30, 0.10) 0 8px, transparent 9px),
+    radial-gradient(circle at 50% 50%, rgba(150, 90, 30, 0.05) 0 30px, transparent 60px);
+  mix-blend-mode: multiply;
+  opacity: 0.6;
+}
+
+/* Brass corner ornaments */
+.vintage-frame__corner {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  border: 2px solid var(--brass-deep);
+  border-radius: 2px;
+  pointer-events: none;
+  filter: drop-shadow(0 0 3px rgba(184, 137, 58, 0.4));
+}
+.vintage-frame__corner::after {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border: 1px solid var(--brass);
+  border-radius: 1px;
+  opacity: 0.7;
+}
+.vintage-frame__corner.tl { top: 6px;    left: 6px;    border-right: none; border-bottom: none; }
+.vintage-frame__corner.tr { top: 6px;    right: 6px;   border-left:  none; border-bottom: none; }
+.vintage-frame__corner.bl { bottom: 6px; left: 6px;    border-right: none; border-top:    none; }
+.vintage-frame__corner.br { bottom: 6px; right: 6px;   border-left:  none; border-top:    none; }
+
+.vintage-frame__title {
+  font-family: var(--font-display);
+  font-size: 2.1rem;
+  text-align: center;
+  margin: 0 0 0.25rem;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+  position: relative;
+}
+.vintage-frame__subtitle {
+  font-family: var(--font-body);
+  font-style: italic;
+  text-align: center;
+  color: var(--ink-soft);
+  margin: 0 0 1.5rem;
+}
+.vintage-frame__rule {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0 auto 1.5rem;
+  max-width: 70%;
+}
+.vintage-frame__rule::before,
+.vintage-frame__rule::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--brass-deep), transparent);
+}
+.vintage-frame__rule .ornament {
+  font-size: 1.1rem;
+  color: var(--brass-deep);
+  text-shadow: 0 0 6px rgba(184, 137, 58, 0.5);
+}
+
+/* Candle-glow halo around important cards */
+.candle-glow {
+  position: relative;
+}
+.candle-glow::after {
+  content: '';
+  position: absolute;
+  inset: -20px;
+  border-radius: inherit;
+  background: radial-gradient(ellipse at 50% 0%, rgba(255, 200, 120, 0.18) 0%, transparent 60%);
+  pointer-events: none;
+  animation: candleSway 4.5s ease-in-out infinite;
+  z-index: -1;
+}
+@keyframes candleSway {
+  0%, 100% { transform: translateX(0)   scale(1);    opacity: 0.9; }
+  50%      { transform: translateX(6px) scale(1.02); opacity: 1;   }
+}
+
+/* =========================================================================
+   BUTTONS — brass / wax-seal styles
+   ========================================================================= */
+.btn-vintage {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  letter-spacing: 0.03em;
+  padding: 0.55rem 1.25rem;
+  border-radius: 3px;
+  border: 1px solid var(--brass-deep);
+  color: #fff5dc;
+  background: linear-gradient(180deg, var(--brass) 0%, var(--brass-deep) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 230, 180, 0.5),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.18),
+    0 2px 4px rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.2s, filter 0.2s;
+  text-decoration: none;
+}
+.btn-vintage:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.08);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 230, 180, 0.5),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.18),
+    0 4px 10px rgba(0, 0, 0, 0.35),
+    0 0 12px rgba(255, 180, 80, 0.4);
+  color: #fff5dc;
+  border-color: var(--brass-deep);
+}
+.btn-vintage:active {
+  transform: translateY(0);
+  box-shadow:
+    inset 0 2px 4px rgba(0, 0, 0, 0.35),
+    0 1px 2px rgba(0, 0, 0, 0.2);
+}
+.btn-vintage:disabled,
+.btn-vintage[disabled] {
+  opacity: 0.55;
+  cursor: not-allowed;
+  filter: grayscale(0.3);
+}
+
+.btn-vintage--seal {
+  background: radial-gradient(circle at 35% 30%, #d54a3a 0%, var(--vermilion) 55%, #6b1f1f 100%);
+  border-color: #6b1f1f;
+  color: #fff5dc;
+  text-shadow: 0 1px 0 rgba(0,0,0,0.4);
+  font-weight: 600;
+}
+.btn-vintage--seal:hover {
+  filter: brightness(1.1);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 220, 200, 0.4),
+    0 0 18px rgba(164, 50, 29, 0.55),
+    0 4px 10px rgba(0,0,0,0.35);
+}
+
+.btn-vintage--ghost {
+  background: transparent;
+  color: var(--ink);
+  border-color: var(--ink-soft);
+  box-shadow: none;
+}
+.btn-vintage--ghost:hover {
+  background: rgba(75, 54, 33, 0.08);
+  color: var(--ink);
+  box-shadow: 0 0 0 1px var(--ink-soft);
+}
+
+.btn-vintage--ink {
+  background: linear-gradient(180deg, var(--ink-soft) 0%, var(--ink) 100%);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+.btn-vintage--ink:hover {
+  color: var(--brass-light);
+  box-shadow: 0 0 12px rgba(255, 180, 80, 0.35);
+}
+
+.btn-vintage--sm { padding: 0.3rem 0.75rem; font-size: 0.9rem; }
+
+/* =========================================================================
+   FORM CONTROLS — parchment inputs
+   ========================================================================= */
+.form-vintage .form-group,
+.form-vintage .form-group-row { margin-bottom: 1rem; }
+.form-vintage label {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  color: var(--ink-soft);
+  margin-bottom: 0.35rem;
+  letter-spacing: 0.02em;
+}
+.form-vintage .form-control,
+.form-vintage .form-select,
+.form-vintage textarea.form-control,
+.form-vintage input.form-control {
+  width: 100%;
+  font-family: var(--font-type);
+  font-size: 1rem;
+  color: var(--ink);
+  background: rgba(255, 248, 224, 0.7);
+  border: 1px solid var(--paper-edge);
+  border-bottom: 2px solid var(--brass-deep);
+  border-radius: 2px;
+  padding: 0.55rem 0.75rem;
+  box-shadow: inset 0 1px 2px rgba(120, 70, 25, 0.12);
+  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+}
+.form-vintage .form-control:focus,
+.form-vintage .form-select:focus {
+  outline: none;
+  background: rgba(255, 248, 224, 0.95);
+  border-color: var(--brass);
+  border-bottom-color: var(--vermilion);
+  box-shadow:
+    inset 0 1px 2px rgba(120, 70, 25, 0.12),
+    0 0 0 3px rgba(184, 137, 58, 0.18);
+}
+.form-vintage textarea.form-control {
+  min-height: 100px;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+/* =========================================================================
+   ALERTS — handwritten warnings
+   ========================================================================= */
+.alert-vintage {
+  font-family: var(--font-body);
+  background: rgba(255, 248, 224, 0.85);
+  border: 1px solid var(--paper-edge);
+  border-left: 4px solid var(--brass-deep);
+  color: var(--ink);
+  padding: 0.75rem 1rem;
+  border-radius: 2px;
+  margin-bottom: 1rem;
+}
+.alert-vintage--danger {
+  border-left-color: var(--vermilion);
+  background: rgba(255, 232, 220, 0.85);
+  color: #5a1a1a;
+}
+.alert-vintage--success {
+  border-left-color: var(--emerald);
+  background: rgba(228, 240, 220, 0.85);
+  color: #1f3d22;
+}
+.alert-vintage--info {
+  border-left-color: var(--brass-deep);
+  background: rgba(255, 246, 220, 0.85);
+}
+.alert-vintage--warning {
+  border-left-color: var(--amber);
+  background: rgba(255, 240, 200, 0.85);
+  color: #5a3a0e;
+}
+
+/* =========================================================================
+   DASHBOARD — brass gauge stat tiles
+   ========================================================================= */
+.stat-tile {
+  position: relative;
+  background: linear-gradient(180deg, var(--paper) 0%, var(--paper-deep) 100%);
+  border: 1px solid var(--paper-edge);
+  border-radius: 4px;
+  padding: 1.5rem 1rem 1.25rem;
+  text-align: center;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 240, 200, 0.5),
+    0 2px 6px var(--shadow-soft),
+    0 6px 18px var(--shadow-soft);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  overflow: hidden;
+}
+.stat-tile:hover {
+  transform: translateY(-3px) rotate(-0.4deg);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 240, 200, 0.5),
+    0 6px 14px var(--shadow),
+    0 12px 28px var(--shadow);
+}
+.stat-tile__emblem {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 0.5rem;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.6rem;
+  background: radial-gradient(circle at 35% 30%, var(--brass-light), var(--brass-deep) 70%, #5a3a0e 100%);
+  color: #fff5dc;
+  border: 2px solid #5a3a0e;
+  box-shadow:
+    inset 0 -3px 6px rgba(0, 0, 0, 0.4),
+    inset 0 2px 3px rgba(255, 230, 180, 0.5),
+    0 2px 4px rgba(0, 0, 0, 0.4);
+  text-shadow: 0 1px 1px rgba(0,0,0,0.4);
+}
+.stat-tile__title {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  color: var(--ink-soft);
+  margin: 0.25rem 0 0.5rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.stat-tile__value {
+  font-family: var(--font-display);
+  font-size: 2.6rem;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1;
+  text-shadow: 0 1px 0 rgba(255, 240, 200, 0.6);
+  margin: 0.25rem 0;
+}
+.stat-tile__sub {
+  font-family: var(--font-body);
+  font-style: italic;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+  margin: 0.25rem 0;
+}
+
+.stat-tile--reminders .stat-tile__emblem { background: radial-gradient(circle at 35% 30%, #e0a8c8, #a4326b 70%, #5a1a3a 100%); }
+.stat-tile--notes     .stat-tile__emblem { background: radial-gradient(circle at 35% 30%, #c8d8a0, #4a7a2a 70%, #2a4a1a 100%); }
+.stat-tile--expenses  .stat-tile__emblem { background: radial-gradient(circle at 35% 30%, #f0c880, #c8782a 70%, #7a3a0a 100%); }
+.stat-tile--schedule  .stat-tile__emblem { background: radial-gradient(circle at 35% 30%, #a0c8d8, #2a5a7a 70%, #1a3a5a 100%); }
+
+/* =========================================================================
+   LEDGER LIST — vintage card list replacing the Bootstrap table
+   ========================================================================= */
+.ledger {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.ledger__item {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 1rem 1.1rem 1rem 3.25rem;
+  background: linear-gradient(180deg, rgba(255, 248, 224, 0.9) 0%, rgba(243, 230, 200, 0.9) 100%);
+  border: 1px solid var(--paper-edge);
+  border-left: 4px solid var(--brass-deep);
+  border-radius: 3px;
+  box-shadow: 0 2px 4px var(--shadow-soft);
+  transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+}
+.ledger__item:hover {
+  transform: translateX(3px);
+  border-left-color: var(--vermilion);
+  box-shadow: 0 4px 10px var(--shadow-soft);
+}
+.ledger__item::before {
+  content: counter(ledger);
+  counter-increment: ledger;
+  position: absolute;
+  left: 0.75rem;
+  top: 1rem;
+  width: 1.9rem;
+  height: 1.9rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--brass-light);
+  background: radial-gradient(circle at 35% 30%, var(--brass), var(--brass-deep) 70%, #5a3a0e 100%);
+  border: 1px solid #5a3a0e;
+  border-radius: 50%;
+  box-shadow: inset 0 1px 2px rgba(0,0,0,0.4), 0 1px 2px rgba(0,0,0,0.3);
+}
+.ledger { counter-reset: ledger; }
+
+.ledger__main { flex: 1; min-width: 0; }
+.ledger__title {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  color: var(--ink);
+  margin: 0 0 0.25rem;
+  word-break: break-word;
+}
+.ledger__body {
+  font-family: var(--font-body);
+  color: var(--ink-soft);
+  white-space: pre-wrap;
+  word-break: break-word;
+  margin: 0;
+}
+.ledger__meta {
+  font-family: var(--font-type);
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+  margin-top: 0.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.85rem;
+}
+.ledger__meta .tag {
+  background: rgba(184, 137, 58, 0.15);
+  border: 1px solid var(--paper-edge);
+  padding: 0 0.4rem;
+  border-radius: 2px;
+  color: var(--brass-deep);
+}
+.ledger__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  flex-shrink: 0;
+}
+@media (max-width: 540px) {
+  .ledger__item { flex-direction: column; padding-left: 3.25rem; }
+  .ledger__actions { flex-direction: row; }
+}
+
+/* Wax-stamped card variant for items, like a seal affixed to a letter */
+.wax-card {
+  position: relative;
+  background: linear-gradient(180deg, rgba(255, 248, 224, 0.9) 0%, rgba(243, 230, 200, 0.9) 100%);
+  border: 1px solid var(--paper-edge);
+  border-radius: 3px;
+  padding: 1.1rem 1.25rem 1.1rem 4.25rem;
+  margin-bottom: 0.85rem;
+  box-shadow: 0 2px 4px var(--shadow-soft);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.wax-card:hover { transform: translateY(-2px); box-shadow: 0 6px 14px var(--shadow-soft); }
+.wax-card__seal {
+  position: absolute;
+  left: 0.85rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #d54a3a 0%, var(--vermilion) 55%, #6b1f1f 100%);
+  border: 2px solid #5a1a1a;
+  color: #fff5dc;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.05rem;
+  box-shadow:
+    inset 0 -3px 6px rgba(0, 0, 0, 0.4),
+    inset 0 2px 3px rgba(255, 220, 200, 0.4),
+    0 2px 4px rgba(0, 0, 0, 0.4);
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.4);
+}
+.wax-card__title {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  color: var(--ink);
+  margin: 0 0 0.25rem;
+}
+.wax-card__sub {
+  font-family: var(--font-type);
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
+.wax-card__actions { margin-top: 0.6rem; display: flex; gap: 0.5rem; flex-wrap: wrap; }
+
+/* =========================================================================
+   TYPE-IN EFFECT — used for headings on entry
+   ========================================================================= */
+.type-in {
+  overflow: hidden;
+  white-space: nowrap;
+  border-right: 2px solid var(--ink);
+  width: 0;
+  animation:
+    typeIn 1.6s steps(40, end) forwards,
+    caretBlink 0.85s step-end infinite;
+  display: inline-block;
+}
+@keyframes typeIn {
+  from { width: 0; }
+  to   { width: 100%; }
+}
+@keyframes caretBlink {
+  50% { border-color: transparent; }
+}
+
+/* Generic fade-in for content */
+.fade-in-up {
+  animation: fadeInUp 0.7s ease both;
+}
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0);    }
+}
+
+/* Stamp-in for stat tiles and ledger items */
+.stamp-in {
+  animation: stampIn 0.55s cubic-bezier(0.22, 1.2, 0.36, 1) both;
+}
+@keyframes stampIn {
+  from { opacity: 0; transform: scale(0.85) rotate(-2deg); }
+  to   { opacity: 1; transform: scale(1)    rotate(0);     }
+}
+
+/* =========================================================================
+   VOICE PAGES — gramophone mic + waveform
+   ========================================================================= */
+.gramophone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 1rem 0 1.5rem;
+}
+.gramophone__btn {
+  width: 130px;
+  height: 130px;
+  border-radius: 50%;
+  border: 3px solid var(--brass-deep);
+  background:
+    radial-gradient(circle at 35% 30%, var(--brass-light) 0%, var(--brass) 50%, var(--brass-deep) 100%);
+  color: #fff5dc;
+  font-family: var(--font-display);
+  font-size: 2.2rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow:
+    inset 0 -6px 10px rgba(0, 0, 0, 0.45),
+    inset 0 3px 6px rgba(255, 230, 180, 0.6),
+    0 4px 12px rgba(0, 0, 0, 0.4),
+    0 0 0 6px rgba(184, 137, 58, 0.18);
+  transition: transform 0.2s, box-shadow 0.2s, filter 0.2s;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+  position: relative;
+}
+.gramophone__btn:hover {
+  transform: scale(1.04);
+  filter: brightness(1.08);
+  box-shadow:
+    inset 0 -6px 10px rgba(0, 0, 0, 0.45),
+    inset 0 3px 6px rgba(255, 230, 180, 0.6),
+    0 6px 16px rgba(0, 0, 0, 0.5),
+    0 0 0 8px rgba(184, 137, 58, 0.25),
+    0 0 30px rgba(255, 180, 80, 0.4);
+}
+.gramophone__btn.listening {
+  background: radial-gradient(circle at 35% 30%, #e07060 0%, var(--vermilion) 55%, #5a1a1a 100%);
+  border-color: #5a1a1a;
+  animation: gramophonePulse 1.4s ease-in-out infinite;
+}
+@keyframes gramophonePulse {
+  0%, 100% { box-shadow: inset 0 -6px 10px rgba(0,0,0,0.45), inset 0 3px 6px rgba(255,220,200,0.6), 0 0 0 0 rgba(213, 74, 58, 0.55); }
+  50%      { box-shadow: inset 0 -6px 10px rgba(0,0,0,0.45), inset 0 3px 6px rgba(255,220,200,0.6), 0 0 0 18px rgba(213, 74, 58, 0);   }
+}
+.gramophone__btn:disabled { cursor: not-allowed; opacity: 0.6; }
+
+.gramophone__horn {
+  position: absolute;
+  top: -34px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0; height: 0;
+  border-left: 28px solid transparent;
+  border-right: 28px solid transparent;
+  border-bottom: 40px solid var(--brass);
+  filter: drop-shadow(0 2px 3px rgba(0,0,0,0.4));
+}
+.gramophone__horn::after {
+  content: '';
+  position: absolute;
+  top: 6px;
+  left: -22px;
+  width: 44px;
+  height: 30px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 0%, var(--brass-light) 0%, var(--brass) 70%, var(--brass-deep) 100%);
+  border: 2px solid var(--brass-deep);
+}
+
+.gramophone__label {
+  margin-top: 0.85rem;
+  font-family: var(--font-display);
+  font-style: italic;
+  color: var(--ink-soft);
+}
+
+.waveform {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 4px;
+  height: 36px;
+  margin-top: 0.75rem;
+}
+.waveform__bar {
+  width: 4px;
+  background: linear-gradient(180deg, var(--brass-light) 0%, var(--brass-deep) 100%);
+  border-radius: 1px;
+  height: 6px;
+  transition: height 0.18s ease;
+}
+.waveform--active .waveform__bar {
+  animation: wave 0.9s ease-in-out infinite;
+}
+.waveform--active .waveform__bar:nth-child(1)  { animation-delay: -0.85s; }
+.waveform--active .waveform__bar:nth-child(2)  { animation-delay: -0.70s; }
+.waveform--active .waveform__bar:nth-child(3)  { animation-delay: -0.55s; }
+.waveform--active .waveform__bar:nth-child(4)  { animation-delay: -0.40s; }
+.waveform--active .waveform__bar:nth-child(5)  { animation-delay: -0.25s; }
+.waveform--active .waveform__bar:nth-child(6)  { animation-delay: -0.10s; }
+.waveform--active .waveform__bar:nth-child(7)  { animation-delay:  0.05s; }
+.waveform--active .waveform__bar:nth-child(8)  { animation-delay:  0.20s; }
+.waveform--active .waveform__bar:nth-child(9)  { animation-delay:  0.35s; }
+.waveform--active .waveform__bar:nth-child(10) { animation-delay:  0.50s; }
+.waveform--active .waveform__bar:nth-child(11) { animation-delay:  0.65s; }
+.waveform--active .waveform__bar:nth-child(12) { animation-delay:  0.80s; }
+@keyframes wave {
+  0%, 100% { height: 6px;  }
+  50%      { height: 32px; }
+}
+
+/* =========================================================================
+   SPINNERS / UTILITIES
+   ========================================================================= */
+.spinner-vintage {
+  display: inline-block;
+  width: 1.2rem;
+  height: 1.2rem;
+  border: 2px solid var(--paper-edge);
+  border-top-color: var(--brass-deep);
+  border-radius: 50%;
+  animation: vintageSpin 0.9s linear infinite;
+  vertical-align: -0.2em;
+}
+@keyframes vintageSpin {
+  to { transform: rotate(360deg); }
+}
+
+.text-muted-vintage { color: var(--ink-soft); }
+.text-ink           { color: var(--ink); }
+.text-vermilion     { color: var(--vermilion); }
+.text-brass         { color: var(--brass-deep); }
+.text-emerald       { color: var(--emerald); }
+.text-wine          { color: var(--wine); }
+.font-display       { font-family: var(--font-display); }
+.font-type          { font-family: var(--font-type); }
+.font-body          { font-family: var(--font-body); }
+
+.divider-orn {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 1.5rem 0;
+  color: var(--brass-deep);
+}
+.divider-orn::before,
+.divider-orn::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--brass-deep), transparent);
+}
+.divider-orn .glyph { font-size: 1rem; }
+
+/* Empty-state — handwritten placeholder */
+.empty-state {
+  text-align: center;
+  padding: 2rem 1rem;
+  font-family: var(--font-display);
+  font-style: italic;
+  color: var(--ink-soft);
+  border: 1px dashed var(--paper-edge);
+  border-radius: 4px;
+  background: rgba(255, 248, 224, 0.5);
+}
+.empty-state .glyph {
+  display: block;
+  font-size: 2rem;
+  margin-bottom: 0.5rem;
+  color: var(--brass-deep);
+}
+
+/* =========================================================================
+   TINY TWEAKS — preserve Bootstrap grid utilities, but reset its dark navbar
+   ========================================================================= */
+.navbar.bg-dark { display: none !important; }   /* hide old dark nav if present */
+.container-fluid { padding-left: 0; padding-right: 0; }

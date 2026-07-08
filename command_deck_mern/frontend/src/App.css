@@ -1,0 +1,20 @@
+/* Most App-level styling lives in index.css (the vintage theme). This file
+   keeps a few overrides and component-scoped helpers. */
+
+.App {
+  text-align: left;          /* let vintage-frame content be left-aligned */
+}
+
+main.vintage-main {
+  text-align: left;
+}
+
+/* Reset Bootstrap's dark nav and any other chrome we don't use. */
+.navbar.bg-dark { display: none !important; }
+
+/* Subtle hover lift for any card we didn't migrate to a vintage variant. */
+.card:not(.stat-tile):not(.wax-card) {
+  background: linear-gradient(180deg, var(--paper) 0%, var(--paper-deep) 100%);
+  border: 1px solid var(--paper-edge);
+  box-shadow: 0 2px 6px var(--shadow-soft);
+}
